@@ -6,10 +6,16 @@ import { ProductCard } from "@/components/storefront/product-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { categories, products } from "@/lib/mockData";
+import { categoriesApi, productsApi } from "@/lib/api";
 
-export default function Home() {
-  const featuredProducts = products.filter((product) => product.featured).slice(0, 4);
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const [featuredProductsResponse, categories] = await Promise.all([
+    productsApi.getAll({ featured: true, sort: "recommended", limit: 4 }),
+    categoriesApi.getAll(),
+  ]);
+  const featuredProducts = featuredProductsResponse.items;
 
   return (
     <div className="space-y-16 pb-16">

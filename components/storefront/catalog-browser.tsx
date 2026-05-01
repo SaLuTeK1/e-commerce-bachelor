@@ -1,38 +1,82 @@
 "use client";
 
 import { SlidersHorizontal } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ProductCard } from "@/components/storefront/product-card";
-import { categories, products } from "@/lib/mockData";
+import { getApiErrorMessage, productsApi } from "@/lib/api";
+import type { Category, Product, ProductDifficulty, ProductsSort } from "@/lib/types";
 
 const allOption = "Усі";
 const playerFilters = [allOption, "1-2", "3-4", "5+"];
 const difficultyFilters = [allOption, "Легка", "Середня", "Висока"];
 const sortOptions = ["Рекомендовані", "Спочатку дешевші", "Спочатку дорожчі", "За рейтингом"];
 
-export function CatalogBrowser() {
+const difficultyMap: Record<string, ProductDifficulty | undefined> = {
+  Легка: "EASY",
+  Середня: "MEDIUM",
+  Висока: "HARD",
+};
+
+const sortMap: Record<string, ProductsSort> = {
+  Рекомендовані: "recommended",
+  "Спочатку дешевші": "price_asc",
+  "Спочатку дорожчі": "price_desc",
+  "За рейтингом": "rating_desc",
+};
+
+export function CatalogBrowser({ categories }: { categories: Category[] }) {
   const [category, setCategory] = useState(allOption);
   const [players, setPlayers] = useState(allOption);
   const [difficulty, setDifficulty] = useState(allOption);
   const [sort, setSort] = useState("Рекомендовані");
+  const [visibleProducts, setVisibleProducts] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const visibleProducts = useMemo(() => {
+  useEffect(() => {
+    let isActive = true;
     const playerTarget = players === "5+" ? 5 : players === "3-4" ? 4 : players === "1-2" ? 2 : null;
 
-    return products
-      .filter((product) => category === allOption || product.categoryId === category)
-      .filter((product) => difficulty === allOption || product.difficulty === difficulty)
-      .filter((product) => !playerTarget || (playerTarget >= product.minPlayers && playerTarget <= product.maxPlayers))
-      .sort((a, b) => {
-        if (sort === "Спочатку дешевші") return a.price - b.price;
-        if (sort === "Спочатку дорожчі") return b.price - a.price;
-        if (sort === "За рейтингом") return b.rating - a.rating;
-        return Number(b.featured) - Number(a.featured) || b.rating - a.rating;
+    queueMicrotask(() => {
+      if (!isActive) {
+        return;
+      }
+
+      setIsLoading(true);
+      setError("");
+
+      productsApi
+        .getAll({
+          category: category === allOption ? undefined : category,
+          difficulty: difficultyMap[difficulty],
+          players: playerTarget ?? undefined,
+          sort: sortMap[sort],
+          limit: 50,
+        })
+        .then((response) => {
+          if (isActive) {
+            setVisibleProducts(response.items);
+          }
+        })
+        .catch((requestError: unknown) => {
+          if (isActive) {
+            setError(requestError instanceof Error ? requestError.message : getApiErrorMessage(500));
+          }
+        })
+        .finally(() => {
+          if (isActive) {
+            setIsLoading(false);
+          }
+        });
       });
+
+    return () => {
+      isActive = false;
+    };
   }, [category, difficulty, players, sort]);
 
   return (
@@ -83,7 +127,7 @@ export function CatalogBrowser() {
       <section className="space-y-5">
         <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <Badge variant="warm">{visibleProducts.length} ігор</Badge>
+            <Badge variant="warm">{isLoading ? "Завантаження..." : `${visibleProducts.length} ігор`}</Badge>
             <h2 className="mt-2 font-heading text-2xl font-bold tracking-tight">
               Добірний каталог
             </h2>
@@ -96,6 +140,12 @@ export function CatalogBrowser() {
             ))}
           </div>
         </div>
+
+        {error ? (
+          <Card>
+            <CardContent className="p-5 text-sm text-destructive">{error}</CardContent>
+          </Card>
+        ) : null}
 
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {visibleProducts.map((product) => (

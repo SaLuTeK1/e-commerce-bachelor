@@ -3,15 +3,50 @@
 import { Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { formatCurrency, initialCartItems, type CartItem } from "@/lib/mockData";
+import { getApiErrorMessage, productsApi } from "@/lib/api";
+import { hydrateCartItems, getStoredCart, saveStoredCart } from "@/lib/cart";
+import { formatCurrency } from "@/lib/format";
+import type { CartItem } from "@/lib/types";
 
 export function CartContent() {
-  const [items, setItems] = useState<CartItem[]>(initialCartItems);
+  const [items, setItems] = useState<CartItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let isActive = true;
+
+    productsApi
+      .getAll({ limit: 50, sort: "recommended" })
+      .then((response) => {
+        if (!isActive) {
+          return;
+        }
+
+        const nextItems = hydrateCartItems(response.items, getStoredCart());
+        setItems(nextItems);
+        saveStoredCart(nextItems);
+      })
+      .catch((requestError: unknown) => {
+        if (isActive) {
+          setError(requestError instanceof Error ? requestError.message : getApiErrorMessage(500));
+        }
+      })
+      .finally(() => {
+        if (isActive) {
+          setIsLoading(false);
+        }
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, []);
 
   const subtotal = useMemo(
     () => items.reduce((total, item) => total + item.product.price * item.quantity, 0),
@@ -22,16 +57,26 @@ export function CartContent() {
 
   const updateQuantity = (id: string, nextQuantity: number) => {
     setItems((current) =>
-      current
+      {
+        const nextItems = current
         .map((item) =>
           item.product.id === id ? { ...item, quantity: Math.max(1, nextQuantity) } : item
         )
-        .filter((item) => item.quantity > 0)
+          .filter((item) => item.quantity > 0);
+
+        saveStoredCart(nextItems);
+        return nextItems;
+      }
     );
   };
 
   const removeItem = (id: string) => {
-    setItems((current) => current.filter((item) => item.product.id !== id));
+    setItems((current) => {
+      const nextItems = current.filter((item) => item.product.id !== id);
+      saveStoredCart(nextItems);
+
+      return nextItems;
+    });
   };
 
   return (
@@ -44,6 +89,11 @@ export function CartContent() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
+          {isLoading ? <p className="text-sm text-muted-foreground">Завантаження кошика...</p> : null}
+          {error ? <p className="text-sm text-destructive">{error}</p> : null}
+          {!isLoading && items.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Кошик порожній. Додайте гру з каталогу.</p>
+          ) : null}
           {items.map((item) => (
             <div
               key={item.product.id}

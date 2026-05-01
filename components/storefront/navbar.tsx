@@ -1,9 +1,13 @@
-import { Dice5, Search, ShoppingBag } from "lucide-react";
-import Link from "next/link";
+"use client";
 
+import { Dice5, LogIn, Search, ShoppingBag, UserRound } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+
+import { useAuth } from "@/components/storefront/auth-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { initialCartItems } from "@/lib/mockData";
+import { getStoredCartCount } from "@/lib/cart";
 
 const navItems = [
   { href: "/", label: "Головна" },
@@ -13,7 +17,25 @@ const navItems = [
 ];
 
 export function Navbar() {
-  const cartCount = initialCartItems.reduce((total, item) => total + item.quantity, 0);
+  const [cartCount, setCartCount] = useState(0);
+  const { isAuthenticated } = useAuth();
+  const authLink = isAuthenticated
+    ? { href: "/profile", label: "Профіль", icon: UserRound }
+    : { href: "/login", label: "Увійти", icon: LogIn };
+  const AuthIcon = authLink.icon;
+
+  useEffect(() => {
+    const updateCartCount = () => setCartCount(getStoredCartCount());
+
+    updateCartCount();
+    window.addEventListener("cart-updated", updateCartCount);
+    window.addEventListener("storage", updateCartCount);
+
+    return () => {
+      window.removeEventListener("cart-updated", updateCartCount);
+      window.removeEventListener("storage", updateCartCount);
+    };
+  }, []);
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background/90 backdrop-blur-xl">
@@ -28,7 +50,7 @@ export function Navbar() {
             </span>
           </Link>
 
-          <nav className="ml-4 hidden items-center gap-1 md:flex" aria-label="Primary navigation">
+          <nav className="ml-4 hidden items-center gap-1 md:flex" aria-label="Основна навігація">
             {navItems.map((item) => (
               <Button key={item.href} asChild variant="ghost" className="rounded-xl">
                 <Link href={item.href}>{item.label}</Link>
@@ -56,6 +78,13 @@ export function Navbar() {
               </span>
             </Link>
           </Button>
+
+          <Button asChild variant={isAuthenticated ? "default" : "outline"} className="hidden rounded-full md:inline-flex">
+            <Link href={authLink.href} aria-label={authLink.label}>
+              <AuthIcon className="size-4" />
+              {authLink.label}
+            </Link>
+          </Button>
         </div>
 
         <div className="mt-3 space-y-3 md:hidden">
@@ -68,12 +97,18 @@ export function Navbar() {
               aria-label="Пошук настільних ігор"
             />
           </div>
-          <nav className="flex gap-1 overflow-x-auto pb-1" aria-label="Mobile navigation">
+          <nav className="flex gap-1 overflow-x-auto pb-1" aria-label="Мобільна навігація">
             {navItems.map((item) => (
               <Button key={item.href} asChild variant="ghost" className="shrink-0 rounded-full">
                 <Link href={item.href}>{item.label}</Link>
               </Button>
             ))}
+            <Button asChild variant={isAuthenticated ? "default" : "outline"} className="shrink-0 rounded-full">
+              <Link href={authLink.href}>
+                <AuthIcon className="size-4" />
+                {authLink.label}
+              </Link>
+            </Button>
           </nav>
         </div>
       </div>

@@ -3,7 +3,7 @@ import { Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { type Product } from "@/lib/mockData";
+import type { Product } from "@/lib/types";
 
 interface ProductTabsProps {
   product: Product;
@@ -14,12 +14,12 @@ export function ProductTabs({ product }: ProductTabsProps) {
     ["Видавець", product.publisher],
     ["Мова", product.language],
     ["Текст у грі", product.textInGame],
-    ["Категорія", product.category],
+    ["Категорія", product.category.name],
     ["Тематика", product.theme],
     ["Кількість гравців", product.players],
     ["Час партії", product.playTime],
     ["Вік", product.age],
-    ["Складність", product.difficulty],
+    ["Складність", product.difficultyLabel],
     ["Артикул", product.sku],
     ["Штрихкод", product.barcode],
     ["Рейтинг", `${product.rating} / 5`],

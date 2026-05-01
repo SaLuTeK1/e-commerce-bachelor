@@ -5,7 +5,8 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { formatCurrency, type Product } from "@/lib/mockData";
+import { formatCurrency } from "@/lib/format";
+import type { Product } from "@/lib/types";
 
 interface ProductCardProps {
   product: Product;
@@ -24,9 +25,9 @@ export function ProductCard({ product }: ProductCardProps) {
             className="object-cover transition-transform duration-500 group-hover:scale-105"
           />
           <div className="absolute left-3 top-3 flex gap-2">
-            <Badge variant="warm">{product.category}</Badge>
+            <Badge variant="warm">{product.category.name}</Badge>
             <Badge variant="outline" className="bg-background/85 backdrop-blur">
-              {product.difficulty}
+              {product.difficultyLabel}
             </Badge>
           </div>
         </div>

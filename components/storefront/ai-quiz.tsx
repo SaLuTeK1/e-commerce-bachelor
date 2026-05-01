@@ -3,12 +3,14 @@
 import { Bot, RotateCcw, Sparkles, User } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatCurrency, products } from "@/lib/mockData";
+import { aiQuizApi, getApiErrorMessage } from "@/lib/api";
+import { formatCurrency } from "@/lib/format";
+import type { AiQuizRecommendation } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 interface QuizQuestion {
@@ -45,31 +47,58 @@ type Answers = Partial<Record<QuizQuestion["id"], string>>;
 export function AiQuiz() {
   const [answers, setAnswers] = useState<Answers>({});
   const [step, setStep] = useState(0);
+  const [recommendations, setRecommendations] = useState<AiQuizRecommendation[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const isComplete = step >= questions.length;
   const activeQuestion = questions[step];
 
-  const recommendations = useMemo(() => {
-    const desiredPlayers =
-      answers.players === "Велика компанія" ? 5 : answers.players === "Соло або удвох" ? 2 : 4;
+  useEffect(() => {
+    if (!isComplete || !answers.players || !answers.difficulty || !answers.theme || !answers.vibe) {
+      return;
+    }
 
-    return [...products]
-      .map((product) => {
-        let score = 0;
+    let isActive = true;
+    const requestBody = {
+      players: answers.players,
+      difficulty: answers.difficulty,
+      theme: answers.theme,
+      vibe: answers.vibe,
+      limit: 3,
+    };
 
-        if (desiredPlayers >= product.minPlayers && desiredPlayers <= product.maxPlayers) score += 3;
-        if (answers.difficulty === product.difficulty) score += 3;
-        if (answers.theme === product.theme) score += 2;
-        if (answers.vibe === "Сюжетна" && product.category === "Пригодницькі") score += 2;
-        if (answers.vibe === "Змагальна" && product.category === "Стратегічні") score += 2;
-        if (answers.vibe === "Спокійна" && product.difficulty !== "Висока") score += 1;
+    queueMicrotask(() => {
+      if (!isActive) {
+        return;
+      }
 
-        return { product, score };
-      })
-      .sort((a, b) => b.score - a.score || b.product.rating - a.product.rating)
-      .slice(0, 3)
-      .map(({ product }) => product);
-  }, [answers]);
+      setIsLoading(true);
+      setError("");
+
+      aiQuizApi
+        .getRecommendations(requestBody)
+        .then((response) => {
+          if (isActive) {
+            setRecommendations(response.recommendations);
+          }
+        })
+        .catch((requestError: unknown) => {
+          if (isActive) {
+            setError(requestError instanceof Error ? requestError.message : getApiErrorMessage(500));
+          }
+        })
+        .finally(() => {
+          if (isActive) {
+            setIsLoading(false);
+          }
+        });
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, [answers, isComplete]);
 
   const selectOption = (value: string) => {
     if (!activeQuestion) return;
@@ -81,6 +110,8 @@ export function AiQuiz() {
   const resetQuiz = () => {
     setAnswers({});
     setStep(0);
+    setRecommendations([]);
+    setError("");
   };
 
   return (
@@ -129,8 +160,10 @@ export function AiQuiz() {
           </div>
         ) : (
           <div className="space-y-4">
+            {isLoading ? <p className="text-sm text-zinc-300">Підбираю рекомендації...</p> : null}
+            {error ? <p className="text-sm text-red-200">{error}</p> : null}
             <div className="grid gap-3 md:grid-cols-3">
-              {recommendations.map((product) => (
+              {recommendations.map(({ product }) => (
                 <Link
                   key={product.id}
                   href={`/products/${product.slug}`}
@@ -146,7 +179,7 @@ export function AiQuiz() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Badge variant="warm">{product.difficulty}</Badge>
+                    <Badge variant="warm">{product.difficultyLabel}</Badge>
                     <h3 className="font-semibold leading-tight">{product.name}</h3>
                     <p className="text-sm text-zinc-400">{formatCurrency(product.price)}</p>
                   </div>

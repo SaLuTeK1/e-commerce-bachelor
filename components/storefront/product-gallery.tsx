@@ -16,14 +16,14 @@ export function ProductGallery({ images, name }: ProductGalleryProps) {
 
   return (
     <div className="space-y-3">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-border bg-muted shadow-2xl">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-border bg-white shadow-2xl">
         <Image
           src={activeImage}
           alt={`Обране зображення галереї ${name}`}
           fill
           priority
           sizes="(min-width: 1024px) 45vw, 100vw"
-          className="object-cover"
+          className="object-contain"
         />
       </div>
       <div className="grid grid-cols-3 gap-3">
@@ -33,7 +33,7 @@ export function ProductGallery({ images, name }: ProductGalleryProps) {
             type="button"
             variant="outline"
             className={cn(
-              "relative h-auto overflow-hidden rounded-2xl border p-0",
+              "relative h-auto overflow-hidden bg-white rounded-2xl border p-0",
               activeImage === image && "border-amber-500 ring-3 ring-amber-500/25"
             )}
             onClick={() => setActiveImage(image)}
@@ -45,7 +45,7 @@ export function ProductGallery({ images, name }: ProductGalleryProps) {
                 alt={`Мініатюра ${index + 1} для ${name}`}
                 fill
                 sizes="140px"
-                className="object-cover"
+                className="object-contain"
               />
             </span>
           </Button>

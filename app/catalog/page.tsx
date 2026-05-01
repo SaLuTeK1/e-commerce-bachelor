@@ -1,7 +1,12 @@
 import { CatalogBrowser } from "@/components/storefront/catalog-browser";
 import { Badge } from "@/components/ui/badge";
+import { categoriesApi } from "@/lib/api";
 
-export default function CatalogPage() {
+export const dynamic = "force-dynamic";
+
+export default async function CatalogPage() {
+  const categories = await categoriesApi.getAll();
+
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
       <div className="max-w-3xl space-y-4">
@@ -14,7 +19,7 @@ export default function CatalogPage() {
           щоб швидко знайти гру для наступного вечора.
         </p>
       </div>
-      <CatalogBrowser />
+      <CatalogBrowser categories={categories} />
     </div>
   );
 }

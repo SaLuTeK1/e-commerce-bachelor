@@ -20,7 +20,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { formatCurrency, products } from "@/lib/mockData";
+import { productsApi } from "@/lib/api";
+import { formatCurrency } from "@/lib/format";
 
 interface ProductPageProps {
   params: Promise<{
@@ -28,23 +29,17 @@ interface ProductPageProps {
   }>;
 }
 
-export function generateStaticParams() {
-  return products.map((product) => ({
-    slug: product.slug,
-  }));
-}
+export const dynamic = "force-dynamic";
 
 export default async function ProductPage({ params }: ProductPageProps) {
   const { slug } = await params;
-  const product = products.find((item) => item.slug === slug);
+  const product = await productsApi.getBySlug(slug).catch(() => null);
 
   if (!product) {
     notFound();
   }
 
-  const relatedProducts = products
-    .filter((item) => item.categoryId === product.categoryId && item.id !== product.id)
-    .slice(0, 3);
+  const relatedProducts = product.relatedProducts ?? [];
 
   return (
     <div className="mx-auto max-w-7xl space-y-12 px-4 py-8 sm:px-6 lg:px-8">
@@ -56,8 +51,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
             <div className="space-y-6">
               <div className="space-y-4">
                 <div className="flex flex-wrap gap-2">
-                  <Badge variant="warm">{product.category}</Badge>
-                  <Badge variant="outline">{product.difficulty}</Badge>
+                  <Badge variant="warm">{product.category.name}</Badge>
+                  <Badge variant="outline">{product.difficultyLabel}</Badge>
                   <Badge variant="outline">{product.theme}</Badge>
                 </div>
                 <div>
@@ -154,7 +149,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
         <section className="space-y-5">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <Badge variant="outline">Ще з категорії «{product.category}»</Badge>
+              <Badge variant="outline">Ще з категорії «{product.category.name}»</Badge>
               <h2 className="mt-3 font-heading text-3xl font-black tracking-tight">
                 Схожі настільні ігри
               </h2>

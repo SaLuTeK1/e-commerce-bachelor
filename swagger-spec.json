@@ -1,0 +1,2046 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/health": {
+      "get": {
+        "operationId": "AppController_getHealth",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "API is running.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "status": "ok"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Health check",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "operationId": "AuthController_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "User account created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "user": {
+                      "id": "550e8400-e29b-41d4-a716-446655440000",
+                      "name": "Адміністратор",
+                      "email": "admin@gmail.com",
+                      "role": "CUSTOMER",
+                      "createdAt": "2026-04-30T19:00:00.000Z",
+                      "updatedAt": "2026-04-30T19:00:00.000Z"
+                    },
+                    "accessToken": "jwt-token"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or passwords do not match."
+          },
+          "409": {
+            "description": "Email is already registered."
+          }
+        },
+        "summary": "Register a new customer account",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Authenticated successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "user": {
+                      "id": "550e8400-e29b-41d4-a716-446655440000",
+                      "name": "Адміністратор",
+                      "email": "admin@gmail.com",
+                      "role": "CUSTOMER",
+                      "createdAt": "2026-04-30T19:00:00.000Z",
+                      "updatedAt": "2026-04-30T19:00:00.000Z"
+                    },
+                    "accessToken": "jwt-token"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid email or password."
+          }
+        },
+        "summary": "Login with email and password",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "operationId": "AuthController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Current user profile.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "id": "550e8400-e29b-41d4-a716-446655440000",
+                    "name": "Адміністратор",
+                    "email": "admin@gmail.com",
+                    "role": "CUSTOMER",
+                    "createdAt": "2026-04-30T19:00:00.000Z",
+                    "updatedAt": "2026-04-30T19:00:00.000Z"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer token is missing or invalid."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the current authenticated user",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/categories": {
+      "post": {
+        "operationId": "CategoriesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Category created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "id": "550e8400-e29b-41d4-a716-446655440001",
+                    "slug": "family",
+                    "name": "Сімейні",
+                    "description": "Зрозумілі правила, швидкий старт і партії для всієї родини.",
+                    "icon": "Users",
+                    "productCount": 2
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create a category",
+        "tags": [
+          "Categories"
+        ]
+      },
+      "get": {
+        "operationId": "CategoriesController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Category list with product counts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": [
+                    {
+                      "id": "550e8400-e29b-41d4-a716-446655440001",
+                      "slug": "family",
+                      "name": "Сімейні",
+                      "description": "Зрозумілі правила, швидкий старт і партії для всієї родини.",
+                      "icon": "Users",
+                      "productCount": 2
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "summary": "List all categories",
+        "tags": [
+          "Categories"
+        ]
+      }
+    },
+    "/api/categories/{id}": {
+      "get": {
+        "operationId": "CategoriesController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440001",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Category detail.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "id": "550e8400-e29b-41d4-a716-446655440001",
+                    "slug": "family",
+                    "name": "Сімейні",
+                    "description": "Зрозумілі правила, швидкий старт і партії для всієї родини.",
+                    "icon": "Users",
+                    "productCount": 2
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Category not found."
+          }
+        },
+        "summary": "Get a category by UUID",
+        "tags": [
+          "Categories"
+        ]
+      },
+      "patch": {
+        "operationId": "CategoriesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440001",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Category updated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "id": "550e8400-e29b-41d4-a716-446655440001",
+                    "slug": "family",
+                    "name": "Сімейні",
+                    "description": "Зрозумілі правила, швидкий старт і партії для всієї родини.",
+                    "icon": "Users",
+                    "productCount": 2
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Category not found."
+          }
+        },
+        "summary": "Update a category",
+        "tags": [
+          "Categories"
+        ]
+      },
+      "delete": {
+        "operationId": "CategoriesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440001",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Category deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "id": "550e8400-e29b-41d4-a716-446655440001",
+                    "slug": "family",
+                    "name": "Сімейні",
+                    "description": "Зрозумілі правила, швидкий старт і партії для всієї родини.",
+                    "icon": "Users",
+                    "productCount": 2
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Category not found."
+          }
+        },
+        "summary": "Delete a category",
+        "tags": [
+          "Categories"
+        ]
+      }
+    },
+    "/api/products": {
+      "post": {
+        "operationId": "ProductsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Product created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "id": "550e8400-e29b-41d4-a716-446655440002",
+                    "slug": "carcassonne",
+                    "name": "Каркассон",
+                    "category": {
+                      "id": "550e8400-e29b-41d4-a716-446655440001",
+                      "slug": "family",
+                      "name": "Сімейні",
+                      "description": "Зрозумілі правила, швидкий старт і партії для всієї родини.",
+                      "icon": "Users",
+                      "productCount": 2
+                    },
+                    "price": 1490,
+                    "rating": 4.9,
+                    "players": "2-5",
+                    "minPlayers": 2,
+                    "maxPlayers": 5,
+                    "playTime": "35-45 хв",
+                    "age": "7+",
+                    "difficulty": "EASY",
+                    "difficultyLabel": "Легка",
+                    "theme": "Середньовіччя",
+                    "image": "https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09",
+                    "gallery": [
+                      "https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09"
+                    ],
+                    "shortDescription": "Класична сімейна стратегія про розбудову середньовічного ландшафту.",
+                    "description": "Гравці викладають тайли з містами, дорогами, монастирями й полями.",
+                    "featured": true,
+                    "supplements": [
+                      "Річка",
+                      "Абат"
+                    ],
+                    "accessories": [
+                      "Протектори 45x68 мм",
+                      "Органайзер для тайлів"
+                    ],
+                    "publisher": "Feelindigo",
+                    "language": "Українська",
+                    "textInGame": "Немає тексту на компонентах",
+                    "inBoxDetailed": [
+                      "72 тайли місцевості",
+                      "40 міплів у 5 кольорах"
+                    ],
+                    "sku": "BG-CAR-UA-001",
+                    "barcode": "4820220560014",
+                    "youtubeEmbedUrl": "https://www.youtube.com/embed/zI6rCk6bWLA",
+                    "stockQuantity": 10,
+                    "isActive": true,
+                    "createdAt": "2026-04-30T19:00:00.000Z",
+                    "updatedAt": "2026-04-30T19:00:00.000Z"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Category not found."
+          }
+        },
+        "summary": "Create a product",
+        "tags": [
+          "Products"
+        ]
+      },
+      "get": {
+        "operationId": "ProductsController_findAll",
+        "parameters": [
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "description": "Category slug.",
+            "schema": {
+              "example": "family",
+              "type": "string"
+            }
+          },
+          {
+            "name": "difficulty",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "EASY",
+              "type": "string",
+              "enum": [
+                "EASY",
+                "MEDIUM",
+                "HARD"
+              ]
+            }
+          },
+          {
+            "name": "difficultyLabel",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "Легка",
+              "type": "string"
+            }
+          },
+          {
+            "name": "players",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "example": 4,
+              "type": "number"
+            }
+          },
+          {
+            "name": "featured",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": true,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 120,
+              "example": "Каркассон",
+              "type": "string"
+            }
+          },
+          {
+            "name": "minPrice",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "example": 500,
+              "type": "number"
+            }
+          },
+          {
+            "name": "maxPrice",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "example": 3000,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "recommended",
+              "type": "string",
+              "enum": [
+                "recommended",
+                "price_asc",
+                "price_desc",
+                "rating_desc",
+                "newest"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "example": 1,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 12,
+              "example": 12,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated product list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "items": [
+                      {
+                        "id": "550e8400-e29b-41d4-a716-446655440002",
+                        "slug": "carcassonne",
+                        "name": "Каркассон",
+                        "category": {
+                          "id": "550e8400-e29b-41d4-a716-446655440001",
+                          "slug": "family",
+                          "name": "Сімейні",
+                          "description": "Зрозумілі правила, швидкий старт і партії для всієї родини.",
+                          "icon": "Users",
+                          "productCount": 2
+                        },
+                        "price": 1490,
+                        "rating": 4.9,
+                        "players": "2-5",
+                        "minPlayers": 2,
+                        "maxPlayers": 5,
+                        "playTime": "35-45 хв",
+                        "age": "7+",
+                        "difficulty": "EASY",
+                        "difficultyLabel": "Легка",
+                        "theme": "Середньовіччя",
+                        "image": "https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09",
+                        "gallery": [
+                          "https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09"
+                        ],
+                        "shortDescription": "Класична сімейна стратегія про розбудову середньовічного ландшафту.",
+                        "description": "Гравці викладають тайли з містами, дорогами, монастирями й полями.",
+                        "featured": true,
+                        "supplements": [
+                          "Річка",
+                          "Абат"
+                        ],
+                        "accessories": [
+                          "Протектори 45x68 мм",
+                          "Органайзер для тайлів"
+                        ],
+                        "publisher": "Feelindigo",
+                        "language": "Українська",
+                        "textInGame": "Немає тексту на компонентах",
+                        "inBoxDetailed": [
+                          "72 тайли місцевості",
+                          "40 міплів у 5 кольорах"
+                        ],
+                        "sku": "BG-CAR-UA-001",
+                        "barcode": "4820220560014",
+                        "youtubeEmbedUrl": "https://www.youtube.com/embed/zI6rCk6bWLA",
+                        "stockQuantity": 10,
+                        "isActive": true,
+                        "createdAt": "2026-04-30T19:00:00.000Z",
+                        "updatedAt": "2026-04-30T19:00:00.000Z"
+                      }
+                    ],
+                    "meta": {
+                      "page": 1,
+                      "limit": 12,
+                      "total": 1,
+                      "totalPages": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "List products with filters, sorting, and pagination",
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/api/products/slug/{slug}": {
+      "get": {
+        "operationId": "ProductsController_findBySlug",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "carcassonne",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Product detail.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "id": "550e8400-e29b-41d4-a716-446655440002",
+                    "slug": "carcassonne",
+                    "name": "Каркассон",
+                    "category": {
+                      "id": "550e8400-e29b-41d4-a716-446655440001",
+                      "slug": "family",
+                      "name": "Сімейні",
+                      "description": "Зрозумілі правила, швидкий старт і партії для всієї родини.",
+                      "icon": "Users",
+                      "productCount": 2
+                    },
+                    "price": 1490,
+                    "rating": 4.9,
+                    "players": "2-5",
+                    "minPlayers": 2,
+                    "maxPlayers": 5,
+                    "playTime": "35-45 хв",
+                    "age": "7+",
+                    "difficulty": "EASY",
+                    "difficultyLabel": "Легка",
+                    "theme": "Середньовіччя",
+                    "image": "https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09",
+                    "gallery": [
+                      "https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09"
+                    ],
+                    "shortDescription": "Класична сімейна стратегія про розбудову середньовічного ландшафту.",
+                    "description": "Гравці викладають тайли з містами, дорогами, монастирями й полями.",
+                    "featured": true,
+                    "supplements": [
+                      "Річка",
+                      "Абат"
+                    ],
+                    "accessories": [
+                      "Протектори 45x68 мм",
+                      "Органайзер для тайлів"
+                    ],
+                    "publisher": "Feelindigo",
+                    "language": "Українська",
+                    "textInGame": "Немає тексту на компонентах",
+                    "inBoxDetailed": [
+                      "72 тайли місцевості",
+                      "40 міплів у 5 кольорах"
+                    ],
+                    "sku": "BG-CAR-UA-001",
+                    "barcode": "4820220560014",
+                    "youtubeEmbedUrl": "https://www.youtube.com/embed/zI6rCk6bWLA",
+                    "stockQuantity": 10,
+                    "isActive": true,
+                    "createdAt": "2026-04-30T19:00:00.000Z",
+                    "updatedAt": "2026-04-30T19:00:00.000Z",
+                    "reviewSummary": {
+                      "count": 12,
+                      "average": 4.9
+                    },
+                    "relatedProducts": []
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Product not found."
+          }
+        },
+        "summary": "Get a product detail by slug",
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/api/products/{id}": {
+      "get": {
+        "operationId": "ProductsController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440002",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Product detail.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "id": "550e8400-e29b-41d4-a716-446655440002",
+                    "slug": "carcassonne",
+                    "name": "Каркассон",
+                    "category": {
+                      "id": "550e8400-e29b-41d4-a716-446655440001",
+                      "slug": "family",
+                      "name": "Сімейні",
+                      "description": "Зрозумілі правила, швидкий старт і партії для всієї родини.",
+                      "icon": "Users",
+                      "productCount": 2
+                    },
+                    "price": 1490,
+                    "rating": 4.9,
+                    "players": "2-5",
+                    "minPlayers": 2,
+                    "maxPlayers": 5,
+                    "playTime": "35-45 хв",
+                    "age": "7+",
+                    "difficulty": "EASY",
+                    "difficultyLabel": "Легка",
+                    "theme": "Середньовіччя",
+                    "image": "https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09",
+                    "gallery": [
+                      "https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09"
+                    ],
+                    "shortDescription": "Класична сімейна стратегія про розбудову середньовічного ландшафту.",
+                    "description": "Гравці викладають тайли з містами, дорогами, монастирями й полями.",
+                    "featured": true,
+                    "supplements": [
+                      "Річка",
+                      "Абат"
+                    ],
+                    "accessories": [
+                      "Протектори 45x68 мм",
+                      "Органайзер для тайлів"
+                    ],
+                    "publisher": "Feelindigo",
+                    "language": "Українська",
+                    "textInGame": "Немає тексту на компонентах",
+                    "inBoxDetailed": [
+                      "72 тайли місцевості",
+                      "40 міплів у 5 кольорах"
+                    ],
+                    "sku": "BG-CAR-UA-001",
+                    "barcode": "4820220560014",
+                    "youtubeEmbedUrl": "https://www.youtube.com/embed/zI6rCk6bWLA",
+                    "stockQuantity": 10,
+                    "isActive": true,
+                    "createdAt": "2026-04-30T19:00:00.000Z",
+                    "updatedAt": "2026-04-30T19:00:00.000Z",
+                    "reviewSummary": {
+                      "count": 12,
+                      "average": 4.9
+                    },
+                    "relatedProducts": []
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Product not found."
+          }
+        },
+        "summary": "Get a product detail by UUID",
+        "tags": [
+          "Products"
+        ]
+      },
+      "patch": {
+        "operationId": "ProductsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440002",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProductDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Product updated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "id": "550e8400-e29b-41d4-a716-446655440002",
+                    "slug": "carcassonne",
+                    "name": "Каркассон",
+                    "category": {
+                      "id": "550e8400-e29b-41d4-a716-446655440001",
+                      "slug": "family",
+                      "name": "Сімейні",
+                      "description": "Зрозумілі правила, швидкий старт і партії для всієї родини.",
+                      "icon": "Users",
+                      "productCount": 2
+                    },
+                    "price": 1490,
+                    "rating": 4.9,
+                    "players": "2-5",
+                    "minPlayers": 2,
+                    "maxPlayers": 5,
+                    "playTime": "35-45 хв",
+                    "age": "7+",
+                    "difficulty": "EASY",
+                    "difficultyLabel": "Легка",
+                    "theme": "Середньовіччя",
+                    "image": "https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09",
+                    "gallery": [
+                      "https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09"
+                    ],
+                    "shortDescription": "Класична сімейна стратегія про розбудову середньовічного ландшафту.",
+                    "description": "Гравці викладають тайли з містами, дорогами, монастирями й полями.",
+                    "featured": true,
+                    "supplements": [
+                      "Річка",
+                      "Абат"
+                    ],
+                    "accessories": [
+                      "Протектори 45x68 мм",
+                      "Органайзер для тайлів"
+                    ],
+                    "publisher": "Feelindigo",
+                    "language": "Українська",
+                    "textInGame": "Немає тексту на компонентах",
+                    "inBoxDetailed": [
+                      "72 тайли місцевості",
+                      "40 міплів у 5 кольорах"
+                    ],
+                    "sku": "BG-CAR-UA-001",
+                    "barcode": "4820220560014",
+                    "youtubeEmbedUrl": "https://www.youtube.com/embed/zI6rCk6bWLA",
+                    "stockQuantity": 10,
+                    "isActive": true,
+                    "createdAt": "2026-04-30T19:00:00.000Z",
+                    "updatedAt": "2026-04-30T19:00:00.000Z"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Product or category not found."
+          }
+        },
+        "summary": "Update a product",
+        "tags": [
+          "Products"
+        ]
+      },
+      "delete": {
+        "operationId": "ProductsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440002",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Product deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "id": "550e8400-e29b-41d4-a716-446655440002",
+                    "slug": "carcassonne",
+                    "name": "Каркассон",
+                    "category": {
+                      "id": "550e8400-e29b-41d4-a716-446655440001",
+                      "slug": "family",
+                      "name": "Сімейні",
+                      "description": "Зрозумілі правила, швидкий старт і партії для всієї родини.",
+                      "icon": "Users",
+                      "productCount": 2
+                    },
+                    "price": 1490,
+                    "rating": 4.9,
+                    "players": "2-5",
+                    "minPlayers": 2,
+                    "maxPlayers": 5,
+                    "playTime": "35-45 хв",
+                    "age": "7+",
+                    "difficulty": "EASY",
+                    "difficultyLabel": "Легка",
+                    "theme": "Середньовіччя",
+                    "image": "https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09",
+                    "gallery": [
+                      "https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09"
+                    ],
+                    "shortDescription": "Класична сімейна стратегія про розбудову середньовічного ландшафту.",
+                    "description": "Гравці викладають тайли з містами, дорогами, монастирями й полями.",
+                    "featured": true,
+                    "supplements": [
+                      "Річка",
+                      "Абат"
+                    ],
+                    "accessories": [
+                      "Протектори 45x68 мм",
+                      "Органайзер для тайлів"
+                    ],
+                    "publisher": "Feelindigo",
+                    "language": "Українська",
+                    "textInGame": "Немає тексту на компонентах",
+                    "inBoxDetailed": [
+                      "72 тайли місцевості",
+                      "40 міплів у 5 кольорах"
+                    ],
+                    "sku": "BG-CAR-UA-001",
+                    "barcode": "4820220560014",
+                    "youtubeEmbedUrl": "https://www.youtube.com/embed/zI6rCk6bWLA",
+                    "stockQuantity": 10,
+                    "isActive": true,
+                    "createdAt": "2026-04-30T19:00:00.000Z",
+                    "updatedAt": "2026-04-30T19:00:00.000Z"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Product not found."
+          }
+        },
+        "summary": "Delete a product",
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/api/orders": {
+      "post": {
+        "operationId": "OrdersController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Order created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "id": "550e8400-e29b-41d4-a716-446655440003",
+                    "orderNumber": "2026-001",
+                    "status": "PROCESSING",
+                    "statusLabel": "Обробляється",
+                    "paymentStatus": "PENDING",
+                    "subtotal": 1490,
+                    "shipping": 120,
+                    "total": 1610,
+                    "customerName": "Олена Коваль",
+                    "customerEmail": "olena@example.com",
+                    "phone": "+380671234567",
+                    "address": "вул. Хрещатик, 22",
+                    "city": "Київ",
+                    "postalCode": "01001",
+                    "country": "Україна",
+                    "items": [
+                      {
+                        "id": "550e8400-e29b-41d4-a716-446655440004",
+                        "quantity": 1,
+                        "unitPrice": 1490,
+                        "total": 1490,
+                        "product": {
+                          "id": "550e8400-e29b-41d4-a716-446655440002",
+                          "slug": "carcassonne",
+                          "name": "Каркассон",
+                          "image": "https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09",
+                          "price": 1490
+                        }
+                      }
+                    ],
+                    "createdAt": "2026-04-30T19:00:00.000Z",
+                    "updatedAt": "2026-04-30T19:00:00.000Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or stock is insufficient."
+          },
+          "401": {
+            "description": "Bearer token is missing or invalid."
+          },
+          "404": {
+            "description": "One or more products were not found."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create an order for the authenticated user",
+        "tags": [
+          "Orders"
+        ]
+      }
+    },
+    "/api/orders/my": {
+      "get": {
+        "operationId": "OrdersController_findMine",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "example": 1,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10,
+              "example": 10,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "PROCESSING",
+              "type": "string",
+              "enum": [
+                "PROCESSING",
+                "IN_TRANSIT",
+                "DELIVERED",
+                "CANCELLED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated order history.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "items": [
+                      {
+                        "id": "550e8400-e29b-41d4-a716-446655440003",
+                        "orderNumber": "2026-001",
+                        "status": "PROCESSING",
+                        "statusLabel": "Обробляється",
+                        "paymentStatus": "PENDING",
+                        "subtotal": 1490,
+                        "shipping": 120,
+                        "total": 1610,
+                        "customerName": "Олена Коваль",
+                        "customerEmail": "olena@example.com",
+                        "phone": "+380671234567",
+                        "address": "вул. Хрещатик, 22",
+                        "city": "Київ",
+                        "postalCode": "01001",
+                        "country": "Україна",
+                        "items": [
+                          {
+                            "id": "550e8400-e29b-41d4-a716-446655440004",
+                            "quantity": 1,
+                            "unitPrice": 1490,
+                            "total": 1490,
+                            "product": {
+                              "id": "550e8400-e29b-41d4-a716-446655440002",
+                              "slug": "carcassonne",
+                              "name": "Каркассон",
+                              "image": "https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09",
+                              "price": 1490
+                            }
+                          }
+                        ],
+                        "createdAt": "2026-04-30T19:00:00.000Z",
+                        "updatedAt": "2026-04-30T19:00:00.000Z"
+                      }
+                    ],
+                    "meta": {
+                      "page": 1,
+                      "limit": 10,
+                      "total": 1,
+                      "totalPages": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer token is missing or invalid."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List orders for the authenticated user",
+        "tags": [
+          "Orders"
+        ]
+      }
+    },
+    "/api/products/{productId}/reviews": {
+      "post": {
+        "operationId": "ReviewsController_upsert",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440002",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReviewDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Review created or updated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "id": "550e8400-e29b-41d4-a716-446655440005",
+                    "rating": 5,
+                    "title": "Great family game",
+                    "comment": "Easy to explain and very replayable.",
+                    "userId": "550e8400-e29b-41d4-a716-446655440000",
+                    "productId": "550e8400-e29b-41d4-a716-446655440002",
+                    "createdAt": "2026-04-30T19:00:00.000Z",
+                    "updatedAt": "2026-04-30T19:00:00.000Z"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer token is missing or invalid."
+          },
+          "404": {
+            "description": "Product not found."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create or update the authenticated user review for a product",
+        "tags": [
+          "Reviews"
+        ]
+      },
+      "get": {
+        "operationId": "ReviewsController_findForProduct",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440002",
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "example": 1,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10,
+              "example": 10,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated product reviews.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "items": [
+                      {
+                        "id": "550e8400-e29b-41d4-a716-446655440005",
+                        "rating": 5,
+                        "title": "Great family game",
+                        "comment": "Easy to explain and very replayable.",
+                        "userId": "550e8400-e29b-41d4-a716-446655440000",
+                        "productId": "550e8400-e29b-41d4-a716-446655440002",
+                        "createdAt": "2026-04-30T19:00:00.000Z",
+                        "updatedAt": "2026-04-30T19:00:00.000Z",
+                        "user": {
+                          "id": "550e8400-e29b-41d4-a716-446655440000",
+                          "name": "Адміністратор"
+                        }
+                      }
+                    ],
+                    "meta": {
+                      "page": 1,
+                      "limit": 10,
+                      "total": 1,
+                      "totalPages": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "List reviews for a product",
+        "tags": [
+          "Reviews"
+        ]
+      }
+    },
+    "/api/ai-quiz/recommendations": {
+      "post": {
+        "operationId": "AiQuizController_getRecommendations",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiQuizRecommendationsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Ranked recommendations.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "recommendations": [
+                      {
+                        "product": {
+                          "id": "550e8400-e29b-41d4-a716-446655440002",
+                          "slug": "wingspan",
+                          "name": "Крила",
+                          "price": 2490,
+                          "rating": 4.9,
+                          "image": "https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09",
+                          "difficulty": "MEDIUM",
+                          "difficultyLabel": "Середня"
+                        },
+                        "score": 8,
+                        "matchedReasons": [
+                          "Matches selected player count",
+                          "Matches selected difficulty",
+                          "Matches selected theme"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get ranked board game recommendations from quiz answers",
+        "tags": [
+          "AI Quiz"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Board Game Store API",
+    "description": "",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "RegisterDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Адміністратор",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "email": {
+            "type": "string",
+            "example": "admin@gmail.com",
+            "maxLength": 120
+          },
+          "password": {
+            "type": "string",
+            "example": "admin123!",
+            "minLength": 8,
+            "maxLength": 72
+          },
+          "confirmPassword": {
+            "type": "string",
+            "example": "admin123!",
+            "minLength": 8,
+            "maxLength": 72
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "password",
+          "confirmPassword"
+        ]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "admin@gmail.com"
+          },
+          "password": {
+            "type": "string",
+            "example": "admin123!"
+          },
+          "remember": {
+            "type": "boolean",
+            "example": true,
+            "description": "Extends access token lifetime when true."
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "CreateCategoryDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Сімейні",
+            "minLength": 2
+          },
+          "slug": {
+            "type": "string",
+            "example": "family",
+            "minLength": 2
+          },
+          "description": {
+            "type": "string",
+            "example": "Зрозумілі правила, швидкий старт і партії для всієї родини."
+          },
+          "icon": {
+            "type": "string",
+            "example": "Users"
+          }
+        },
+        "required": [
+          "name",
+          "slug",
+          "description",
+          "icon"
+        ]
+      },
+      "UpdateCategoryDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Сімейні",
+            "minLength": 2
+          },
+          "slug": {
+            "type": "string",
+            "example": "family",
+            "minLength": 2
+          },
+          "description": {
+            "type": "string",
+            "example": "Зрозумілі правила, швидкий старт і партії для всієї родини."
+          },
+          "icon": {
+            "type": "string",
+            "example": "Users"
+          }
+        }
+      },
+      "CreateProductDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Каркассон",
+            "minLength": 2
+          },
+          "slug": {
+            "type": "string",
+            "example": "carcassonne"
+          },
+          "price": {
+            "type": "number",
+            "example": 1490,
+            "minimum": 0
+          },
+          "rating": {
+            "type": "number",
+            "example": 4.9,
+            "minimum": 0
+          },
+          "players": {
+            "type": "string",
+            "example": "2-5"
+          },
+          "minPlayers": {
+            "type": "number",
+            "example": 2,
+            "minimum": 1
+          },
+          "maxPlayers": {
+            "type": "number",
+            "example": 5,
+            "minimum": 1
+          },
+          "playTime": {
+            "type": "string",
+            "example": "35-45 хв",
+            "description": "Frontend field name is playTime."
+          },
+          "age": {
+            "type": "string",
+            "example": "7+"
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": [
+              "EASY",
+              "MEDIUM",
+              "HARD"
+            ],
+            "example": "EASY"
+          },
+          "difficultyLabel": {
+            "type": "string",
+            "example": "Легка"
+          },
+          "theme": {
+            "type": "string",
+            "example": "Середньовіччя",
+            "maxLength": 80
+          },
+          "image": {
+            "type": "string",
+            "example": "https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09"
+          },
+          "gallery": {
+            "example": [
+              "https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09",
+              "https://images.unsplash.com/photo-1606503153255-59d8b8b82176"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "shortDescription": {
+            "type": "string",
+            "example": "Класична сімейна стратегія про розбудову середньовічного ландшафту."
+          },
+          "description": {
+            "type": "string",
+            "example": "Гравці викладають тайли з містами, дорогами, монастирями й полями."
+          },
+          "featured": {
+            "type": "boolean",
+            "example": true
+          },
+          "supplements": {
+            "example": [
+              "Річка",
+              "Абат"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "accessories": {
+            "example": [
+              "Протектори 45x68 мм",
+              "Органайзер для тайлів"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "publisher": {
+            "type": "string",
+            "example": "Feelindigo"
+          },
+          "language": {
+            "type": "string",
+            "example": "Українська"
+          },
+          "textInGame": {
+            "type": "string",
+            "example": "Немає тексту на компонентах"
+          },
+          "inBoxDetailed": {
+            "example": [
+              "72 тайли місцевості",
+              "40 міплів у 5 кольорах",
+              "Правила українською мовою"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sku": {
+            "type": "string",
+            "example": "BG-CAR-UA-001"
+          },
+          "barcode": {
+            "type": "string",
+            "example": "4820220560014"
+          },
+          "youtubeEmbedUrl": {
+            "type": "string",
+            "example": "https://www.youtube.com/embed/zI6rCk6bWLA"
+          },
+          "stockQuantity": {
+            "type": "number",
+            "example": 10,
+            "minimum": 0
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true
+          },
+          "categoryId": {
+            "type": "string",
+            "example": "uuid-category-id"
+          }
+        },
+        "required": [
+          "name",
+          "slug",
+          "price",
+          "rating",
+          "players",
+          "minPlayers",
+          "maxPlayers",
+          "playTime",
+          "age",
+          "difficulty",
+          "difficultyLabel",
+          "theme",
+          "image",
+          "gallery",
+          "shortDescription",
+          "description",
+          "supplements",
+          "accessories",
+          "publisher",
+          "language",
+          "textInGame",
+          "inBoxDetailed",
+          "sku",
+          "barcode",
+          "youtubeEmbedUrl",
+          "stockQuantity",
+          "categoryId"
+        ]
+      },
+      "Object": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateProductDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Каркассон",
+            "minLength": 2
+          },
+          "slug": {
+            "type": "string",
+            "example": "carcassonne"
+          },
+          "price": {
+            "type": "number",
+            "example": 1490,
+            "minimum": 0
+          },
+          "rating": {
+            "type": "number",
+            "example": 4.9,
+            "minimum": 0
+          },
+          "players": {
+            "type": "string",
+            "example": "2-5"
+          },
+          "minPlayers": {
+            "type": "number",
+            "example": 2,
+            "minimum": 1
+          },
+          "maxPlayers": {
+            "type": "number",
+            "example": 5,
+            "minimum": 1
+          },
+          "playTime": {
+            "type": "string",
+            "example": "35-45 хв",
+            "description": "Frontend field name is playTime."
+          },
+          "age": {
+            "type": "string",
+            "example": "7+"
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": [
+              "EASY",
+              "MEDIUM",
+              "HARD"
+            ],
+            "example": "EASY"
+          },
+          "difficultyLabel": {
+            "type": "string",
+            "example": "Легка"
+          },
+          "theme": {
+            "type": "string",
+            "example": "Середньовіччя",
+            "maxLength": 80
+          },
+          "image": {
+            "type": "string",
+            "example": "https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09"
+          },
+          "gallery": {
+            "example": [
+              "https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09",
+              "https://images.unsplash.com/photo-1606503153255-59d8b8b82176"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "shortDescription": {
+            "type": "string",
+            "example": "Класична сімейна стратегія про розбудову середньовічного ландшафту."
+          },
+          "description": {
+            "type": "string",
+            "example": "Гравці викладають тайли з містами, дорогами, монастирями й полями."
+          },
+          "featured": {
+            "type": "boolean",
+            "example": true
+          },
+          "supplements": {
+            "example": [
+              "Річка",
+              "Абат"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "accessories": {
+            "example": [
+              "Протектори 45x68 мм",
+              "Органайзер для тайлів"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "publisher": {
+            "type": "string",
+            "example": "Feelindigo"
+          },
+          "language": {
+            "type": "string",
+            "example": "Українська"
+          },
+          "textInGame": {
+            "type": "string",
+            "example": "Немає тексту на компонентах"
+          },
+          "inBoxDetailed": {
+            "example": [
+              "72 тайли місцевості",
+              "40 міплів у 5 кольорах",
+              "Правила українською мовою"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sku": {
+            "type": "string",
+            "example": "BG-CAR-UA-001"
+          },
+          "barcode": {
+            "type": "string",
+            "example": "4820220560014"
+          },
+          "youtubeEmbedUrl": {
+            "type": "string",
+            "example": "https://www.youtube.com/embed/zI6rCk6bWLA"
+          },
+          "stockQuantity": {
+            "type": "number",
+            "example": 10,
+            "minimum": 0
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true
+          },
+          "categoryId": {
+            "type": "string",
+            "example": "uuid-category-id"
+          }
+        }
+      },
+      "CreateOrderItemDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "example": "550e8400-e29b-41d4-a716-446655440000"
+          },
+          "quantity": {
+            "type": "number",
+            "example": 1,
+            "minimum": 1,
+            "maximum": 99
+          }
+        },
+        "required": [
+          "productId",
+          "quantity"
+        ]
+      },
+      "CreateOrderDto": {
+        "type": "object",
+        "properties": {
+          "customerName": {
+            "type": "string",
+            "example": "Олена Коваль",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "customerEmail": {
+            "type": "string",
+            "example": "olena@example.com"
+          },
+          "phone": {
+            "type": "string",
+            "example": "+380671234567",
+            "minLength": 7,
+            "maxLength": 32
+          },
+          "address": {
+            "type": "string",
+            "example": "вул. Хрещатик, 22",
+            "minLength": 5,
+            "maxLength": 200
+          },
+          "city": {
+            "type": "string",
+            "example": "Київ",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "postalCode": {
+            "type": "string",
+            "example": "01001",
+            "minLength": 3,
+            "maxLength": 16
+          },
+          "country": {
+            "type": "string",
+            "example": "Україна",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateOrderItemDto"
+            }
+          }
+        },
+        "required": [
+          "customerName",
+          "customerEmail",
+          "phone",
+          "address",
+          "city",
+          "postalCode",
+          "country",
+          "items"
+        ]
+      },
+      "CreateReviewDto": {
+        "type": "object",
+        "properties": {
+          "rating": {
+            "type": "number",
+            "example": 5,
+            "minimum": 1,
+            "maximum": 5
+          },
+          "title": {
+            "type": "string",
+            "example": "Great family game",
+            "maxLength": 120
+          },
+          "comment": {
+            "type": "string",
+            "example": "Easy to explain and very replayable.",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "rating"
+        ]
+      },
+      "AiQuizRecommendationsDto": {
+        "type": "object",
+        "properties": {
+          "players": {
+            "type": "string",
+            "enum": [
+              "Соло або удвох",
+              "3-4 гравці",
+              "Велика компанія"
+            ],
+            "example": "3-4 гравці"
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": [
+              "Легка",
+              "Середня",
+              "Висока"
+            ],
+            "example": "Середня"
+          },
+          "theme": {
+            "type": "string",
+            "example": "Природа",
+            "maxLength": 80
+          },
+          "vibe": {
+            "type": "string",
+            "enum": [
+              "Спокійна",
+              "Змагальна",
+              "Сюжетна"
+            ],
+            "example": "Спокійна"
+          },
+          "limit": {
+            "type": "object",
+            "example": 3,
+            "minimum": 1,
+            "maximum": 10,
+            "default": 3
+          }
+        },
+        "required": [
+          "players",
+          "difficulty",
+          "theme",
+          "vibe"
+        ]
+      }
+    }
+  }
+}

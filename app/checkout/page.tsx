@@ -1,20 +1,106 @@
+"use client";
+
 import { CreditCard, LockKeyhole, MapPin } from "lucide-react";
 import Image from "next/image";
+import { type FormEvent, useEffect, useMemo, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import { formatCurrency, initialCartItems } from "@/lib/mockData";
+import { getApiErrorMessage, ordersApi, productsApi } from "@/lib/api";
+import { getStoredCart, hydrateCartItems, saveStoredCart } from "@/lib/cart";
+import { formatCurrency } from "@/lib/format";
+import type { CartItem } from "@/lib/types";
 
 export default function CheckoutPage() {
-  const subtotal = initialCartItems.reduce(
-    (total, item) => total + item.product.price * item.quantity,
-    0
+  const [items, setItems] = useState<CartItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [message, setMessage] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
+  const [city, setCity] = useState("");
+  const [postalCode, setPostalCode] = useState("");
+  const [country, setCountry] = useState("Україна");
+
+  useEffect(() => {
+    let isActive = true;
+
+    productsApi
+      .getAll({ limit: 50, sort: "recommended" })
+      .then((response) => {
+        if (!isActive) {
+          return;
+        }
+
+        const nextItems = hydrateCartItems(response.items, getStoredCart());
+        setItems(nextItems);
+        saveStoredCart(nextItems);
+      })
+      .catch((requestError: unknown) => {
+        if (isActive) {
+          setMessage(requestError instanceof Error ? requestError.message : getApiErrorMessage(500));
+        }
+      })
+      .finally(() => {
+        if (isActive) {
+          setIsLoading(false);
+        }
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, []);
+
+  const subtotal = useMemo(
+    () => items.reduce((total, item) => total + item.product.price * item.quantity, 0),
+    [items]
   );
   const shipping = subtotal > 3000 ? 0 : 120;
   const total = subtotal + shipping;
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setMessage("");
+
+    if (items.length === 0) {
+      setMessage("Кошик порожній.");
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const order = await ordersApi.create({
+        customerName: `${firstName} ${lastName}`.trim(),
+        customerEmail: email,
+        phone,
+        address,
+        city,
+        postalCode,
+        country,
+        items: items.map((item) => ({
+          productId: item.product.id,
+          quantity: item.quantity,
+        })),
+      });
+
+      setMessage(`Замовлення ${order.orderNumber} створено.`);
+      saveStoredCart([]);
+      setItems([]);
+    } catch (requestError) {
+      setMessage(requestError instanceof Error ? requestError.message : getApiErrorMessage(500));
+      alert(requestError instanceof Error ? requestError.message : getApiErrorMessage(500));
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
@@ -36,18 +122,19 @@ export default function CheckoutPage() {
               Дані доставки
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-6">
+          <CardContent>
+            <form className="space-y-6" onSubmit={handleSubmit}>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Ім'я" placeholder="Олена" />
-              <Field label="Прізвище" placeholder="Коваль" />
-              <Field label="Email" placeholder="olena@example.com" type="email" />
-              <Field label="Телефон" placeholder="+380 67 123 45 67" />
+              <Field label="Ім'я" placeholder="Олена" value={firstName} onChange={setFirstName} />
+              <Field label="Прізвище" placeholder="Коваль" value={lastName} onChange={setLastName} />
+              <Field label="Email" placeholder="olena@example.com" type="email" value={email} onChange={setEmail} />
+              <Field label="Телефон" placeholder="+380 67 123 45 67" value={phone} onChange={setPhone} />
             </div>
-            <Field label="Адреса" placeholder="вул. Хрещатик, 22" />
+            <Field label="Адреса" placeholder="вул. Хрещатик, 22" value={address} onChange={setAddress} />
             <div className="grid gap-4 sm:grid-cols-[1fr_120px_140px]">
-              <Field label="Місто" placeholder="Київ" />
-              <Field label="Індекс" placeholder="01001" />
-              <Field label="Країна" placeholder="Україна" />
+              <Field label="Місто" placeholder="Київ" value={city} onChange={setCity} />
+              <Field label="Індекс" placeholder="01001" value={postalCode} onChange={setPostalCode} />
+              <Field label="Країна" placeholder="Україна" value={country} onChange={setCountry} />
             </div>
 
             <Separator />
@@ -58,17 +145,20 @@ export default function CheckoutPage() {
                 Оплата
               </h2>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Номер картки" placeholder="4242 4242 4242 4242" />
-                <Field label="Ім'я на картці" placeholder="Olena Koval" />
-                <Field label="Термін дії" placeholder="12 / 30" />
-                <Field label="CVC" placeholder="123" />
+                <Field label="Номер картки" placeholder="4242 4242 4242 4242" required={false} />
+                <Field label="Ім'я на картці" placeholder="Olena Koval" required={false} />
+                <Field label="Термін дії" placeholder="12 / 30" required={false} />
+                <Field label="CVC" placeholder="123" required={false} />
               </div>
             </div>
 
-            <Button size="lg" className="h-12 w-full rounded-xl">
+            {message ? <p className="rounded-xl bg-muted px-4 py-3 text-sm">{message}</p> : null}
+
+            <Button size="lg" className="h-12 w-full rounded-xl" disabled={isSubmitting || isLoading || items.length === 0}>
               <LockKeyhole className="size-5" />
-              Візуально оформити замовлення
+              {isSubmitting ? "Створення замовлення..." : "Оформити замовлення"}
             </Button>
+            </form>
           </CardContent>
         </Card>
 
@@ -77,7 +167,8 @@ export default function CheckoutPage() {
             <CardTitle>Підсумок замовлення</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            {initialCartItems.map((item) => (
+            {isLoading ? <p className="text-sm text-muted-foreground">Завантаження кошика...</p> : null}
+            {items.map((item) => (
               <div key={item.product.id} className="flex gap-3">
                 <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-muted">
                   <Image
@@ -110,15 +201,27 @@ function Field({
   label,
   placeholder,
   type = "text",
+  value,
+  onChange,
+  required = true,
 }: {
   label: string;
   placeholder: string;
   type?: string;
+  value?: string;
+  onChange?: (value: string) => void;
+  required?: boolean;
 }) {
   return (
     <label className="space-y-2 text-sm font-medium">
       <span>{label}</span>
-      <Input type={type} placeholder={placeholder} />
+      <Input
+        type={type}
+        placeholder={placeholder}
+        value={value}
+        onChange={onChange ? (event) => onChange(event.target.value) : undefined}
+        required={required}
+      />
     </label>
   );
 }
