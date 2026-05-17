@@ -47,11 +47,11 @@ export default function LoginPage() {
         <div className="relative hidden overflow-hidden bg-zinc-950 p-10 text-white lg:block">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_20%,rgba(245,158,11,0.3),transparent_24rem),radial-gradient(circle_at_90%_80%,rgba(34,197,94,0.18),transparent_22rem)]" />
           <div className="relative flex h-full flex-col justify-between">
-            <Link href="/" className="flex w-fit items-center gap-3" aria-label="На головну Meeple Market">
+            <Link href="/" className="flex w-fit items-center gap-3" aria-label="На головну Desk&Dice">
               <span className="flex size-12 items-center justify-center rounded-2xl bg-amber-400 text-zinc-950">
                 <Dice5 className="size-6" />
               </span>
-              <span className="font-heading text-xl font-black">Meeple Market</span>
+              <span className="font-heading text-xl font-black">Desk&Dice</span>
             </Link>
             <div className="space-y-5">
               <p className="text-sm font-semibold uppercase tracking-[0.24em] text-amber-200">
@@ -77,7 +77,7 @@ export default function LoginPage() {
             </p>
           </CardHeader>
           <CardContent className="p-6 pt-3 sm:p-8 sm:pt-4">
-            <form className="space-y-5" onSubmit={handleSubmit}>
+            <form className="grid grid-cols-1 gap-4" onSubmit={handleSubmit}>
               <label className="space-y-2 text-sm font-medium">
                 <span>Email</span>
                 <div className="relative">
@@ -110,7 +110,7 @@ export default function LoginPage() {
                 </div>
               </label>
 
-              <div className="flex flex-col gap-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+              <div className="mt-5 flex flex-col gap-3 text-sm sm:flex-row sm:items-center sm:justify-between">
                 <label className="flex items-center gap-2 font-medium">
                   <input
                     type="checkbox"

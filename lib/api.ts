@@ -1,16 +1,26 @@
 import type {
+  AddWishlistItemDto,
   AiQuizRecommendationsDto,
   AiQuizRecommendationsResponse,
   AuthResponse,
   Category,
+  ChatMessageDto,
+  ChatMessageResponse,
+  CreateProductDto,
   CreateOrderDto,
   LoginDto,
   Order,
+  OrdersQuery,
   PaginatedResponse,
   Product,
   ProductsQuery,
   RegisterDto,
+  UpdateProductDto,
   User,
+  UsersQuery,
+  RemoveWishlistItemResponse,
+  WishlistItem,
+  WishlistResponse,
 } from "@/lib/types";
 
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3008";
@@ -123,6 +133,21 @@ export const productsApi = {
       query,
     }),
   getBySlug: (slug: string) => apiFetch<Product>(`/api/products/slug/${encodeURIComponent(slug)}`),
+  getById: (id: string) => apiFetch<Product>(`/api/products/${encodeURIComponent(id)}`),
+  create: (body: CreateProductDto) =>
+    apiFetch<Product>("/api/products", {
+      method: "POST",
+      body,
+    }),
+  update: (id: string, body: UpdateProductDto) =>
+    apiFetch<Product>(`/api/products/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body,
+    }),
+  remove: (id: string) =>
+    apiFetch<Product>(`/api/products/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    }),
 };
 
 export const ordersApi = {
@@ -131,15 +156,47 @@ export const ordersApi = {
       method: "POST",
       body,
     }),
-  getMine: (query?: { page?: number; limit?: number; status?: string }) =>
+  getMine: (query?: OrdersQuery) =>
     apiFetch<PaginatedResponse<Order>>("/api/orders/my", {
       query,
+    }),
+  getAll: (query?: OrdersQuery) =>
+    apiFetch<PaginatedResponse<Order>>("/api/orders", {
+      query,
+    }),
+};
+
+export const usersApi = {
+  getAll: (query?: UsersQuery) =>
+    apiFetch<PaginatedResponse<User>>("/api/users", {
+      query,
+    }),
+};
+
+export const wishlistApi = {
+  getMine: () => apiFetch<WishlistResponse>("/api/wishlist"),
+  add: (body: AddWishlistItemDto) =>
+    apiFetch<WishlistItem>("/api/wishlist", {
+      method: "POST",
+      body,
+    }),
+  remove: (productId: string) =>
+    apiFetch<RemoveWishlistItemResponse>(`/api/wishlist/${encodeURIComponent(productId)}`, {
+      method: "DELETE",
     }),
 };
 
 export const aiQuizApi = {
   getRecommendations: (body: AiQuizRecommendationsDto) =>
     apiFetch<AiQuizRecommendationsResponse>("/api/ai-quiz/recommendations", {
+      method: "POST",
+      body,
+    }),
+};
+
+export const chatApi = {
+  sendMessage: (body: ChatMessageDto) =>
+    apiFetch<ChatMessageResponse>("/api/chat", {
       method: "POST",
       body,
     }),

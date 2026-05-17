@@ -108,6 +108,40 @@ export interface ProductsQuery {
   limit?: number;
 }
 
+export interface CreateProductDto {
+  name: string;
+  slug: string;
+  price: number;
+  rating: number;
+  players: string;
+  minPlayers: number;
+  maxPlayers: number;
+  playTime: string;
+  age: string;
+  difficulty: ProductDifficulty;
+  difficultyLabel: string;
+  theme: string;
+  image: string;
+  gallery: string[];
+  shortDescription: string;
+  description: string;
+  featured?: boolean;
+  supplements: string[];
+  accessories: string[];
+  publisher: string;
+  language: string;
+  textInGame: string;
+  inBoxDetailed: string[];
+  sku: string;
+  barcode: string;
+  youtubeEmbedUrl: string;
+  stockQuantity: number;
+  isActive?: boolean;
+  categoryId: string;
+}
+
+export type UpdateProductDto = Partial<CreateProductDto>;
+
 export type OrderStatus = "PROCESSING" | "IN_TRANSIT" | "DELIVERED" | "CANCELLED";
 export type PaymentStatus = "PENDING" | "PAID" | "FAILED" | "REFUNDED";
 
@@ -164,9 +198,41 @@ export interface CreateOrderDto {
   items: CreateOrderItemDto[];
 }
 
+export interface OrdersQuery {
+  page?: number;
+  limit?: number;
+  status?: OrderStatus;
+}
+
+export interface UsersQuery {
+  page?: number;
+  limit?: number;
+}
+
 export interface CartItem {
   product: Product;
   quantity: number;
+}
+
+export interface WishlistItem {
+  id: string;
+  userId: string;
+  productId: string;
+  product: Product;
+  createdAt: string;
+}
+
+export interface WishlistResponse {
+  productIds: string[];
+  items: WishlistItem[];
+}
+
+export interface AddWishlistItemDto {
+  productId: string;
+}
+
+export interface RemoveWishlistItemResponse {
+  productId: string;
 }
 
 export type QuizQuestionId = "players" | "difficulty" | "theme" | "vibe";
@@ -187,4 +253,21 @@ export interface AiQuizRecommendation {
 
 export interface AiQuizRecommendationsResponse {
   recommendations: AiQuizRecommendation[];
+}
+
+export type MessageRole = "user" | "ai";
+
+export interface Message {
+  id: string;
+  role: MessageRole;
+  text: string;
+  createdAt: Date;
+}
+
+export interface ChatMessageDto {
+  message: string;
+}
+
+export interface ChatMessageResponse {
+  text: string;
 }

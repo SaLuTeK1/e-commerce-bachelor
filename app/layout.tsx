@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { AuthProvider } from "@/components/storefront/auth-provider";
 import { Footer } from "@/components/storefront/footer";
 import { Navbar } from "@/components/storefront/navbar";
+import { WishlistProvider } from "@/components/storefront/wishlist-provider";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -16,7 +17,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Meeple Market | Настільні ігри українською",
+  title: "Desk&Dice | Настільні ігри українською",
   description: "Преміальний демо-магазин настільних ігор з українською локалізацією.",
 };
 
@@ -32,9 +33,11 @@ export default function RootLayout({
     >
       <body className="flex min-h-full flex-col scroll-smooth">
         <AuthProvider>
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <Footer />
+          <WishlistProvider>
+            <Navbar />
+            <main className="flex-1">{children}</main>
+            <Footer />
+          </WishlistProvider>
         </AuthProvider>
       </body>
     </html>

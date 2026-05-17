@@ -67,7 +67,7 @@ export default function RegisterPage() {
             </p>
           </CardHeader>
           <CardContent className="p-6 pt-3 sm:p-8 sm:pt-4">
-            <form className="space-y-5" onSubmit={handleSubmit}>
+            <form className="grid grid-cols-1 gap-5" onSubmit={handleSubmit}>
               <AuthField
                 label="Ім'я"
                 icon={<UserRound className="size-4" />}

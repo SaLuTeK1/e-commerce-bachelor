@@ -123,9 +123,6 @@
   }
   body {
     @apply bg-background text-foreground;
-    background-image:
-      radial-gradient(circle at top left, oklch(0.86 0.1 82 / 22%), transparent 34rem),
-      radial-gradient(circle at bottom right, oklch(0.72 0.08 145 / 14%), transparent 28rem);
   }
   html {
     @apply font-sans;

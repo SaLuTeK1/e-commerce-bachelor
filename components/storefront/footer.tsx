@@ -6,11 +6,11 @@ export function Footer() {
     <footer className="border-t border-border/60 bg-zinc-950 text-zinc-100">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr] lg:px-8">
         <div className="space-y-4">
-          <Link href="/" className="flex items-center gap-2" aria-label="Головна Meeple Market">
+          <Link href="/" className="flex items-center gap-2" aria-label="Головна Desk&Dice">
             <span className="flex size-10 items-center justify-center rounded-2xl bg-amber-500 text-zinc-950">
               <Dice5 className="size-5" />
             </span>
-            <span className="font-heading text-xl font-black tracking-tight">Meeple Market</span>
+            <span className="font-heading text-xl font-black tracking-tight">Desk&Dice</span>
           </Link>
           <p className="max-w-md text-sm leading-6 text-zinc-400">
             Добірка настільних ігор для родин, колекціонерів і тих, хто любить сильні партії
@@ -38,10 +38,10 @@ export function Footer() {
             <ShieldCheck className="size-4 text-amber-300" /> Захищене пакування коробок
           </p>
           <p className="flex items-center gap-2 text-zinc-400">
-            <Mail className="size-4 text-amber-300" /> support@meeple.market
+            <Mail className="size-4 text-amber-300" /> support@deskndice.com
           </p>
           <p className="flex items-center gap-2 text-zinc-400">
-            <MessageCircle className="size-4 text-amber-300" /> @meeplemarket
+            <MessageCircle className="size-4 text-amber-300" /> @deskndice
           </p>
         </div>
       </div>

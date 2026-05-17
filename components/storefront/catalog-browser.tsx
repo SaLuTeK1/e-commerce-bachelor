@@ -6,14 +6,29 @@ import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { Slider } from "@/components/ui/slider";
 import { ProductCard } from "@/components/storefront/product-card";
 import { getApiErrorMessage, productsApi } from "@/lib/api";
+import { formatCurrency } from "@/lib/format";
 import type { Category, Product, ProductDifficulty, ProductsSort } from "@/lib/types";
 
 const allOption = "Усі";
 const playerFilters = [allOption, "1-2", "3-4", "5+"];
 const difficultyFilters = [allOption, "Легка", "Середня", "Висока"];
 const sortOptions = ["Рекомендовані", "Спочатку дешевші", "Спочатку дорожчі", "За рейтингом"];
+const priceRangeLimits = {
+  min: 0,
+  max: 3000,
+  step: 50,
+};
 
 const difficultyMap: Record<string, ProductDifficulty | undefined> = {
   Легка: "EASY",
@@ -33,6 +48,8 @@ export function CatalogBrowser({ categories }: { categories: Category[] }) {
   const [players, setPlayers] = useState(allOption);
   const [difficulty, setDifficulty] = useState(allOption);
   const [sort, setSort] = useState("Рекомендовані");
+  const [priceRange, setPriceRange] = useState([priceRangeLimits.min, priceRangeLimits.max]);
+  const [draftPriceRange, setDraftPriceRange] = useState(priceRange);
   const [visibleProducts, setVisibleProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
@@ -54,6 +71,8 @@ export function CatalogBrowser({ categories }: { categories: Category[] }) {
           category: category === allOption ? undefined : category,
           difficulty: difficultyMap[difficulty],
           players: playerTarget ?? undefined,
+          minPrice: priceRange[0] === priceRangeLimits.min ? undefined : priceRange[0],
+          maxPrice: priceRange[1] === priceRangeLimits.max ? undefined : priceRange[1],
           sort: sortMap[sort],
           limit: 50,
         })
@@ -77,11 +96,47 @@ export function CatalogBrowser({ categories }: { categories: Category[] }) {
     return () => {
       isActive = false;
     };
-  }, [category, difficulty, players, sort]);
+  }, [category, difficulty, players, priceRange, sort]);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
-      <Card className="h-fit lg:sticky lg:top-24">
+    <div className="space-y-4 lg:grid lg:grid-cols-[280px_1fr] lg:gap-6 lg:space-y-0">
+      <div className="fixed bottom-4 right-4 z-40 lg:hidden">
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button
+              variant="outline"
+              className="h-11 rounded-full border-amber-300 bg-background/95 px-4 shadow-xl backdrop-blur"
+              aria-label="Відкрити фільтри каталогу"
+            >
+              <SlidersHorizontal className="size-4 text-amber-600" />
+              Фільтри
+            </Button>
+          </SheetTrigger>
+          <SheetContent className="overflow-y-auto" side="right">
+            <SheetHeader>
+              <SheetTitle className="flex items-center gap-2">
+                <SlidersHorizontal className="size-5 text-amber-600" />
+                Фільтри
+              </SheetTitle>
+              <SheetDescription>Звузьте каталог за категорією, гравцями, складністю та ціною.</SheetDescription>
+            </SheetHeader>
+            <CatalogFilters
+              categories={categories}
+              category={category}
+              setCategory={setCategory}
+              players={players}
+              setPlayers={setPlayers}
+              difficulty={difficulty}
+              setDifficulty={setDifficulty}
+              draftPriceRange={draftPriceRange}
+              setDraftPriceRange={setDraftPriceRange}
+              setPriceRange={setPriceRange}
+            />
+          </SheetContent>
+        </Sheet>
+      </div>
+
+      <Card className="hidden h-fit lg:sticky lg:top-24 lg:block">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <SlidersHorizontal className="size-5 text-amber-600" />
@@ -89,38 +144,18 @@ export function CatalogBrowser({ categories }: { categories: Category[] }) {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
-          <FilterGroup label="Категорія">
-            <FilterButton active={category === allOption} onClick={() => setCategory(allOption)}>
-              Усі
-            </FilterButton>
-            {categories.map((item) => (
-              <FilterButton
-                key={item.id}
-                active={category === item.id}
-                onClick={() => setCategory(item.id)}
-              >
-                {item.name}
-              </FilterButton>
-            ))}
-          </FilterGroup>
-          <FilterGroup label="Гравці">
-            {playerFilters.map((item) => (
-              <FilterButton key={item} active={players === item} onClick={() => setPlayers(item)}>
-                {item}
-              </FilterButton>
-            ))}
-          </FilterGroup>
-          <FilterGroup label="Складність">
-            {difficultyFilters.map((item) => (
-              <FilterButton
-                key={item}
-                active={difficulty === item}
-                onClick={() => setDifficulty(item)}
-              >
-                {item}
-              </FilterButton>
-            ))}
-          </FilterGroup>
+          <CatalogFilters
+            categories={categories}
+            category={category}
+            setCategory={setCategory}
+            players={players}
+            setPlayers={setPlayers}
+            difficulty={difficulty}
+            setDifficulty={setDifficulty}
+            draftPriceRange={draftPriceRange}
+            setDraftPriceRange={setDraftPriceRange}
+            setPriceRange={setPriceRange}
+          />
         </CardContent>
       </Card>
 
@@ -147,12 +182,96 @@ export function CatalogBrowser({ categories }: { categories: Category[] }) {
           </Card>
         ) : null}
 
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-3 grid-cols-2 md:gap-5 xl:grid-cols-3">
           {visibleProducts.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
       </section>
+    </div>
+  );
+}
+
+interface CatalogFiltersProps {
+  categories: Category[];
+  category: string;
+  setCategory: (value: string) => void;
+  players: string;
+  setPlayers: (value: string) => void;
+  difficulty: string;
+  setDifficulty: (value: string) => void;
+  draftPriceRange: number[];
+  setDraftPriceRange: (value: number[]) => void;
+  setPriceRange: (value: number[]) => void;
+}
+
+function CatalogFilters({
+  categories,
+  category,
+  setCategory,
+  players,
+  setPlayers,
+  difficulty,
+  setDifficulty,
+  draftPriceRange,
+  setDraftPriceRange,
+  setPriceRange,
+}: CatalogFiltersProps) {
+  return (
+    <div className="space-y-6">
+      <FilterGroup label="Категорія">
+        <FilterButton active={category === allOption} onClick={() => setCategory(allOption)}>
+          Усі
+        </FilterButton>
+        {categories.map((item) => (
+          <FilterButton
+            key={item.id}
+            active={category === item.id}
+            onClick={() => setCategory(item.id)}
+          >
+            {item.name}
+          </FilterButton>
+        ))}
+      </FilterGroup>
+      <FilterGroup label="Гравці">
+        {playerFilters.map((item) => (
+          <FilterButton key={item} active={players === item} onClick={() => setPlayers(item)}>
+            {item}
+          </FilterButton>
+        ))}
+      </FilterGroup>
+      <FilterGroup label="Складність">
+        {difficultyFilters.map((item) => (
+          <FilterButton
+            key={item}
+            active={difficulty === item}
+            onClick={() => setDifficulty(item)}
+          >
+            {item}
+          </FilterButton>
+        ))}
+      </FilterGroup>
+      <FilterGroup label="Ціна">
+        <div className="w-full space-y-4">
+          <div className="flex items-center justify-between gap-3 text-sm">
+            <span className="rounded-full bg-secondary px-3 py-1 font-medium text-secondary-foreground">
+              {formatCurrency(draftPriceRange[0])}
+            </span>
+            <span className="rounded-full bg-secondary px-3 py-1 font-medium text-secondary-foreground">
+              {formatCurrency(draftPriceRange[1])}
+            </span>
+          </div>
+          <Slider
+            value={draftPriceRange}
+            min={priceRangeLimits.min}
+            max={priceRangeLimits.max}
+            step={priceRangeLimits.step}
+            minStepsBetweenThumbs={1}
+            onValueChange={setDraftPriceRange}
+            onValueCommit={setPriceRange}
+          />
+        </div>
+      </FilterGroup>
     </div>
   );
 }

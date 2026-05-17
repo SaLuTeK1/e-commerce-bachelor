@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, ChevronRight, LogOut, PackageCheck, UserRound } from "lucide-react";
+import { CalendarDays, ChevronRight, LayoutDashboard, LogOut, PackageCheck, UserRound } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -110,16 +110,31 @@ export default function ProfilePage() {
                 <p className="mt-2 text-sm text-zinc-300 sm:text-base">{user.email}</p>
               </div>
             </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="lg"
-              onClick={handleLogout}
-              className="h-11 rounded-full border-white/20 bg-white/5 text-white hover:bg-white/10 hover:text-white"
-            >
-              <LogOut className="size-4" />
-              Вийти
-            </Button>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              {user.role === "ADMIN" ? (
+                <Button
+                  asChild
+                  variant="outline"
+                  size="lg"
+                  className="h-11 rounded-full border-amber-300/40 bg-amber-400 text-zinc-950 hover:bg-amber-300 hover:text-zinc-950"
+                >
+                  <Link href="/admin">
+                    <LayoutDashboard className="size-4" />
+                    Admin Panel
+                  </Link>
+                </Button>
+              ) : null}
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={handleLogout}
+                className="h-11 rounded-full border-white/20 bg-white/5 text-white hover:bg-white/10 hover:text-white"
+              >
+                <LogOut className="size-4" />
+                Вийти
+              </Button>
+            </div>
           </div>
         </div>
       </section>
